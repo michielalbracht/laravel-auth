@@ -114,11 +114,12 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required',
+            'email'      => 'required|email',
+            'password'   => 'required',
+            'onthoud_mij' => 'sometimes|boolean',
         ]);
 
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        if (!Auth::attempt($request->only('email', 'password'), $request->boolean('onthoud_mij'))) {
             throw ValidationException::withMessages([
                 'email' => ['De opgegeven gegevens zijn onjuist.'],
             ]);
