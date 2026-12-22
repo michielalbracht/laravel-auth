@@ -25,13 +25,13 @@ Route::prefix(config('auth-module.route_prefix', 'api'))
     ->middleware(config('auth-module.route_middleware', ['api']))
     ->group(function () use ($features) {
         // ─── Publiek (core) ───────────────────────────────────────────────
-        Route::post('/login', [AuthController::class, 'login']);
-        Route::post('/wachtwoord-vergeten', [AuthController::class, 'wachtwoordVergeten']);
-        Route::post('/wachtwoord-resetten', [AuthController::class, 'wachtwoordResetten']);
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-module');
+        Route::post('/wachtwoord-vergeten', [AuthController::class, 'wachtwoordVergeten'])->middleware('throttle:auth-module');
+        Route::post('/wachtwoord-resetten', [AuthController::class, 'wachtwoordResetten'])->middleware('throttle:auth-module');
 
         // ─── Publiek (optioneel) ──────────────────────────────────────────
         if ($features['registration']) {
-            Route::post('/register', [AuthController::class, 'register']);
+            Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-module');
         }
         if ($features['email_change']) {
             Route::get('/email-bevestigen', [AuthController::class, 'emailBevestigen']);
@@ -40,12 +40,12 @@ Route::prefix(config('auth-module.route_prefix', 'api'))
             Route::get('/email-verifieren', [AuthController::class, 'emailVerificeren']);
         }
         if ($features['passkeys']) {
-            Route::get('/passkeys/login/options', [PasskeyController::class, 'loginOptions']);
-            Route::post('/passkeys/login', [PasskeyController::class, 'login']);
+            Route::get('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:auth-module');
+            Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:auth-module');
         }
         if ($features['magic_link']) {
-            Route::post('/magic-link', [MagicLinkController::class, 'aanvragen']);
-            Route::post('/magic-link/login', [MagicLinkController::class, 'login']);
+            Route::post('/magic-link', [MagicLinkController::class, 'aanvragen'])->middleware('throttle:auth-module');
+            Route::post('/magic-link/login', [MagicLinkController::class, 'login'])->middleware('throttle:auth-module');
         }
 
         // ─── Ingelogd ─────────────────────────────────────────────────────

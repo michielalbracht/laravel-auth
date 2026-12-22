@@ -151,4 +151,22 @@ return [
 
     'profiel_rules' => [],
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rate limiting (publieke routes)
+    |--------------------------------------------------------------------------
+    |
+    | Pogingen per minuut. 'per_account' telt per e-mailadres + IP (bruteforce op
+    | één account), 'per_ip' telt per IP over alle accounts (wachtwoord-spray).
+    | Geldt voor login, wachtwoord-vergeten/-resetten, register, passkey-login en
+    | magic-link. Zet een waarde op 0 om die limiet uit te schakelen.
+    |
+    */
+
+    'rate_limits' => [
+        'per_account' => (int) env('AUTH_THROTTLE_PER_ACCOUNT', 5),
+        'per_ip'      => (int) env('AUTH_THROTTLE_PER_IP', 30),
+    ],
+
 ];
