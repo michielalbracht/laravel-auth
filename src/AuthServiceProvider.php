@@ -59,11 +59,15 @@ class AuthServiceProvider extends ServiceProvider
         RateLimiter::for('auth-module', function (Request $request) {
             $perAccount = (int) config('auth-module.rate_limits.per_account', 5);
             $perIp = (int) config('auth-module.rate_limits.per_ip', 30);
+            $perEmailUur = (int) config('auth-module.rate_limits.per_email_uur', 20);
             $email = mb_strtolower(trim((string) $request->input('email', '')));
 
-            $antwoord = fn (Request $r, array $headers) => response()->json([
-                'message' => 'Te veel pogingen. Probeer het over ' . ($headers['Retry-After'] ?? 60) . ' seconden opnieuw.',
-            ], 429, $headers);
+            $antwoord = function (Request $r, array $headers) {
+                $seconden = (int) ($headers['Retry-After'] ?? 60);
+                $wacht = $seconden >= 120 ? ceil($seconden / 60) . ' minuten' : $seconden . ' seconden';
+
+                return response()->json(['message' => "Te veel pogingen. Probeer het over {$wacht} opnieuw."], 429, $headers);
+            };
 
             $limieten = [];
             if ($perIp > 0) {
@@ -72,6 +76,10 @@ class AuthServiceProvider extends ServiceProvider
             // Zonder e-mailadres in de request (passkey-opties) valt alleen de IP-limiet te tellen.
             if ($perAccount > 0 && $email !== '') {
                 $limieten[] = Limit::perMinute($perAccount)->by('account|' . $email . '|' . $request->ip())->response($antwoord);
+            }
+
+            if ($perEmailUur > 0 && $email !== '') {
+                $limieten[] = Limit::perHour($perEmailUur)->by('email-uur|' . $email)->response($antwoord);
             }
 
             return $limieten ?: Limit::none();
